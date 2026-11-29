@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<meta charset="UTF-8">
+
+<html>
+
+<head>
+    <title>
+        Collegeboard SAT Reading Bank
+    </title>
+
+    <style>
+        .monospace {
+            font-family: 'Consolas', 'Courier New', Courier, monospace;
+        }
+        body {
+            /* font-family: 'Noto Serif SC Medium', 'Roboto Slab', 'Times New Roman', serif; */
+            font-family: 'Roboto', 'Arial', sans-serif;
+            font-size: 1.5em;
+        }
+
+        h3 {
+            margin-block-start: 0;
+            margin-block-end: 0;
+        }
+
+        h6 {
+            margin-block-start: 0;
+            margin-block-end: 0;
+        }
+
+        .answer-choices ul {
+            list-style-type: upper-alpha;
+        }
+
+        .sr-only {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            left: -10000px;
+            top: auto;
+            overflow: hidden
+        }
+
+        .question-info {
+            border-top: 0.5rem dashed gray;
+        }
+
+        .question-detail-info {
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(188, 188, 3, 0.1);
+            border-left: 0.3rem solid rgb(202, 231, 42)
+        }
+
+        .answer-content {
+            margin-top: 12rem;
+        }
+
+        .correct-answer,
+        .rationale {
+            font-family: 'Roboto', 'Arial', sans-serif;
+            margin: 10px 0;
+            padding: 10px;
+            background: rgba(58, 145, 63, 0.1);
+            border-left: 0.3rem solid rgb(49, 134, 53)
+        }
+
+        /* Filter UI styles (append to your existing <style>) */
+        .cb-btn {
+            background: rgb(50, 77, 199);
+            color: white;
+            border: none;
+            padding: 8px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            font-size: 1em;
+            font-family: Roboto, sans-serif;
+            border-radius: 999px;
+        }
+
+        .cb-btn.outline {
+            background: transparent;
+            color: rgb(50, 77, 199);
+            border: 1px solid rgb(50, 77, 199);
+        }
+
+        .cb-btn.yellow {
+            background-color: rgb(254, 219, 0);
+            color: rgb(30, 30, 30);
+            border: 1px solid rgb(30, 30, 30);
+        }
+
+        /* Modal */
+        .filter-modal {
+            display: none;
+            position: fixed;
+            inset: 0;
+            z-index: 2000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .filter-modal[aria-hidden="false"] {
+            display: flex;
+        }
+
+        .filter-modal-backdrop {
+            position: absolute;
+            inset: 0;
+            background: rgba(0, 0, 0, 0.4);
+        }
+
+        .filter-modal-panel {
+            position: relative;
+            z-index: 2001;
+            width: min(880px, 96%);
+            max-height: 88%;
+            overflow: auto;
+            background: white;
+            padding: 18px;
+            border-radius: 8px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            display: flex;
+            gap: 14px;
+            flex-direction: column;
+        }
+
+        /* groups */
+        .filter-group h4 {
+            margin: 0 0 6px 0;
+            font-size: 1rem;
+        }
+
+        .toggle-group {
+            background: transparent;
+            color: rgb(50, 77, 199);
+            border: none;
+            text-decoration: underline;
+            cursor: pointer;
+            padding: 4px 0;
+            align-self: flex-start;
+            margin-bottom: 6px;
+        }
+
+        .checkbox-list {
+            display: block;
+            flex-wrap: wrap;
+            gap: 8px 12px;
+        }
+
+        /* each checkbox */
+        .checkbox-list label {
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            padding: 6px 8px;
+            border-radius: 6px;
+            border: 1px solid #eee;
+            font-size: 0.95rem;
+        }
+
+        /* small responsive */
+        @media (max-width:700px) {
+            .filter-modal-panel {
+                padding: 12px;
+            }
+
+            .checkbox-list label {
+                font-size: 0.9rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+    <p>
+        <a href="https://tristan-g-tan.github.io/">Click to return to main page</a>.
+    </p>
+    <p>
+        Credit: <a href="https://satsuiteeducatorquestionbank.collegeboard.org/digital/search">Collegeboard's official
+            question bank</a>.
+    </p>
+
+    <!-- FILTER CONTROLS - insert AFTER the "All questions are scraped..." <p> and BEFORE #printable-question-set -->
+    <div class="filter-bar" style="display:flex;gap:12px;align-items:center;margin:12px 0;">
+        <button id="add-filters-btn" class="cb-btn">Edit Filters</button>
+        <button id="apply-filters-btn" class="cb-btn yellow">Filter</button>
+        <div id="filter-summary" aria-live="polite" style="margin-left:8px;font-size:0.9em;color:#333;">Edit Filters,
+            then Filter.</div>
+    </div>
+
+    <!-- FILTER MODAL (hidden by default) -->
+    <div id="filter-modal" class="filter-modal" role="dialog" aria-modal="true" aria-hidden="true">
+        <div class="filter-modal-panel" role="document">
+            <h3 style="margin-top:0">Select Filters</h3>
+
+            <div class="filter-group" data-group="active">
+                <h3>Practice Tests</h3>
+                <div class="checkbox-list" id="domain-list"><label>
+                        <input type="checkbox" data-group="active" id="chk-active"> Exclude Active
+                        Questions</label>
+                </div>
+            </div>
+
+            <div class="filter-group" data-group="domain">
+                <h3>Domain</h3>
+                <button class="toggle-group" data-group="domain">Clear selection / select all</button>
+                <div class="checkbox-list" id="domain-list"><label>
+                        <input type="checkbox" checked="" data-group="domain" value="INI"
+                            id="chk-domain-Information-and-Ideas"> Information and Ideas</label><label>
+                        <input type="checkbox" checked="" data-group="domain" value="CAS"
+                            id="chk-domain-Craft-and-Structure"> Craft and Structure</label><label>
+                        <input type="checkbox" checked="" data-group="domain" value="EOI"
+                            id="chk-domain-Expression-of-Ideas"> Expression of Ideas</label><label>
+                        <input type="checkbox" checked="" data-group="domain" value="SEC"
+                            id="chk-domain-Standard-English-Conventions"> Standard English Conventions</label></div>
+            </div>
+
+            <div class="filter-group" data-group="difficulty">
+                <h3>Difficulty</h3>
+                <button class="toggle-group" data-group="difficulty">Clear selection / select all</button>
+                <div class="checkbox-list" id="difficulty-list">
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="1">
+                        1 (Easy)
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="2">
+                        2 (Easy)
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="3">
+                        3 (Easy)
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="4">
+                        4 (Medium)
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="5">
+                        5 (Medium)
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="6">
+                        6 (Hard)
+                    </label>
+                    <label>
+                        <input type="checkbox" checked="" data-group="difficulty" value="7">
+                        7 (Hard)
+                    </label>
+                </div>
+            </div>
+
+            <div class="filter-group" data-group="skill">
+                <h3>Skill</h3>
+                <button class="toggle-group" data-group="skill">Clear selection / select all</button>
+                <div class="checkbox-list" id="skill-list">
+                    <h4>Information and Ideas</h4>
+                    <label><input type="checkbox" checked="" data-group="skill" value="CID"
+                            id="chk-skill-Central-Ideas-and-Details"> Central Ideas and Details</label>
+                    <label><input type="checkbox" checked="" data-group="skill" value="INF"
+                            id="chk-skill-Inferences">
+                        Inferences</label>
+                    <label><input type="checkbox" checked="" data-group="skill" value="COE"
+                            id="chk-skill-Command-of-Evidence"> Command of Evidence</label>
+
+                    <h4>Craft and Structure</h4>
+                    <label><input type="checkbox" checked="" data-group="skill" value="WIC"
+                            id="chk-skill-Words-in-Context"> Words in
+                        Context</label>
+                    <label><input type="checkbox" checked="" data-group="skill" value="TSP"
+                            id="chk-skill-Text-Structure-and-Purpose"> Text Structure and
+                        Purpose</label>
+                    <label><input type="checkbox" checked="" data-group="skill" value="CTC"
+                            id="chk-skill-Cross-Text-Connections"> Cross-Text Connections</label>
+
+                    <h4>Expression of Ideas</h4>
+                    <label><input type="checkbox" checked="" data-group="skill" value="SYN"
+                            id="chk-skill-Rhetorical-Synthesis">
+                        Rhetorical Synthesis</label>
+                    <label><input type="checkbox" checked="" data-group="skill" value="TRA"
+                            id="chk-skill-Transitions">
+                        Transitions</label>
+
+                    <h4>Standard English Conventions</h4>
+                    <label><input type="checkbox" checked="" data-group="skill" value="BOU"
+                            id="chk-skill-Boundaries">
+                        Boundaries</label>
+                    <label><input type="checkbox" checked="" data-group="skill" value="FSS"
+                            id="chk-skill-Form-Structure-and-Sense"> Form, Structure, and Sense</label>
+                </div>
+            </div>
+
+            <div style="display:flex;gap:8px;justify-content:flex-end;margin-top:12px;">
+                <button id="reset-filters" class="cb-btn outline">Reset</button>
+                <button id="save-filters" class="cb-btn">Save</button>
+            </div>
+        </div>
+        <div class="filter-modal-backdrop" id="filter-backdrop"></div>
+    </div>
+
+    <div id="printable-question-set" class="question-view"></div>
+    <a href="javascript:window.scrollTo({ top: 0, behavior: 'smooth' })">Click to scroll to the top</a>.
+    <a href="https://tristan-g-tan.github.io/" id="websiteLink">Click to return to main page</a>
+
+    <script src="pdf-download.js"></script>
+    <script src="reading-get-questions.js"></script>
+    <script src="lookup.js"></script>
+    <script src="2030.js"></script>
+</body>
+
+</html>

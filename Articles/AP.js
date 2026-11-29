@@ -700,6 +700,22 @@ async function parse() {
             MathJax.typesetPromise([results]);
             // autocompleterLumi();
             break;
+        // case "yunuoSAT": // made obsolete by /SAT/index.html
+        //     response = JSON.parse(uploadedText);
+
+        //     for (let entry of response.log.entries) {
+        //         let data = JSON.parse(entry.response.content.text).data;
+        //         console.log(data);
+        //         document.title = data.exam.title;
+
+        //         for (let q of data.questionsList) {
+        //             try {
+        //             results.insertAdjacentHTML("beforeend", "question_content_left, question_content_right, options, question_analysis".split(", ").map(attr => q.questionInfo[attr]).join(""))
+        //             } catch {
+        //                 console.log(q);
+        //             }
+        //         }
+        //     }
     }
 
     footer.style.display = "block";
