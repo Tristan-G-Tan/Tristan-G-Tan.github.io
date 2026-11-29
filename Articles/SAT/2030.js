@@ -1,5 +1,4 @@
-/* --- FILTER IMPLEMENTATION --- */
-let bands = [
+const bands = [
   "I LOVE NICE",
   "200–360, Easy",
   "370–410, Easy",
@@ -8,7 +7,26 @@ let bands = [
   "550–600, Medium",
   "610–670, Hard",
   "680–800, Hard"
-]
+]; // https://satsuite.collegeboard.org/media/pdf/skills-insight-digital-sat-suite.pdf
+
+const copy = async txt => {
+    try {
+        await navigator.clipboard.writeText(txt);
+    } catch (e) {
+        // old fallback method, for HUAWEI
+        try {
+            const ta = document.createElement('textarea');
+            ta.value = txt;
+            document.body.appendChild(ta);
+            ta.select();
+            document.execCommand('copy');
+            document.body.removeChild(ta);
+        } catch (err) {
+            alert('Copy failed: ' + (err && err.message ? err.message : err));
+        }
+    }
+}
+
 // modal controls
 const output = document.getElementById("printable-question-set");
 const addBtn = document.getElementById('add-filters-btn');
@@ -73,7 +91,7 @@ applyBtn.onclick = function applyFilter() {
     let extID = q.externalid;
     let info = getQuestions.find(q => q.external_id === extID);
 
-    const activeOk = document.getElementById("chk-active").checked ? readingLiveItems.includes(extID) : true;
+    const activeOk = document.getElementById("chk-active").checked ? !readingLiveItems.includes(extID) : true;
     const domainOk = selectedDomains.length === 0 ? false : selectedDomains.includes(info.primary_class_cd);
     const skillOk = selectedSkills.length === 0 ? false : selectedSkills.includes(info.skill_cd);
     const difficultyOk = selectedDifficulties.length === 0 ? false : selectedDifficulties.includes(info.score_band_range_cd);
@@ -84,14 +102,21 @@ applyBtn.onclick = function applyFilter() {
 
       let header = document.createElement("div");
       header.className = "question-detail-info";
-      header.innerHTML = `<div>Score Band: ${info.score_band_range_cd} (${bands[info.score_band_range_cd]})</div><div>Domain: ${info.primary_class_cd_desc} (${info.primary_class_cd})</div><div>Skill: ${info.skill_desc} (${info.skill_cd})</div><div class="monospace">Question ID: ${info.questionId}</div><div class="monospace">External ID: ${extID}</div>`;
+      header.innerHTML = `<div>Score Band: ${info.score_band_range_cd} (${bands[info.score_band_range_cd]})</div><div>Domain: ${info.primary_class_cd_desc} (${info.primary_class_cd})</div><div>Skill: ${info.skill_desc} (${info.skill_cd})</div><div class="monospace">Question ID: ${info.questionId}</div><div class="monospace">External ID: ${extID}</div><div class="monospace">Created: ${info.createDate}, ${new Date(info.createDate)}</div><div class="monospace">Updated: ${info.updateDate}, ${new Date(info.createDate)}</div>`;
+      header.onclick = () => copy(info.questionId);
       question.appendChild(header);
 
-      question.insertAdjacentHTML("beforeend", q.stimulus);
-      question.insertAdjacentHTML("beforeend", q.stem);
+      let content = document.createElement("div");
+      content.className = "question-content";
+      content.onclick = () => copy([...content.childNodes].map(node => node.textContent).join("\n\n").replace("______blank", "______"));
+
+      content.insertAdjacentHTML("beforeend", q.stimulus);
+      content.insertAdjacentHTML("beforeend", q.stem);
       
       // TODO: LOOK TO AP CLASSROOM FOR INSPIRATION; DO NOT USE UNSEARCHABLE LI PSEUDOELEMENTS; ADD 12rem margin below.
-      question.insertAdjacentHTML("beforeend", q.answerOptions.map((option, i) => `${String.fromCharCode(65 + i)}. ${option.content}`).join(""));
+      content.insertAdjacentHTML("beforeend", q.answerOptions.map((option, i) => `${String.fromCharCode(65 + i)}. ${option.content}`).join(""));
+
+      question.appendChild(content);
 
       let answer = document.createElement("div");
       answer.className = "correct-answer";
@@ -101,6 +126,7 @@ applyBtn.onclick = function applyFilter() {
       let rationale = document.createElement("div");
       rationale.className = "rationale";
       rationale.innerHTML = `<h6>Rationale</h6>${q.rationale}`;
+      rationale.onclick = () => copy([rationale.children[1], rationale.children[2]].map(p => p.textContent).join("\n\n"));
       question.appendChild(rationale);
       
       output.appendChild(question);

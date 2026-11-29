@@ -12,6 +12,7 @@
         .monospace {
             font-family: 'Consolas', 'Courier New', Courier, monospace;
         }
+
         body {
             /* font-family: 'Noto Serif SC Medium', 'Roboto Slab', 'Times New Roman', serif; */
             font-family: 'Roboto', 'Arial', sans-serif;
@@ -170,6 +171,10 @@
             }
         }
     </style>
+
+    <script src="pdf-download.js"></script>
+    <script src="reading-get-questions.js"></script>
+    <script src="lookup.js"></script>
 </head>
 
 <body>
@@ -221,27 +226,27 @@
                 <button class="toggle-group" data-group="difficulty">Clear selection / select all</button>
                 <div class="checkbox-list" id="difficulty-list">
                     <label>
-                        <input type="checkbox" checked="" data-group="difficulty" value="1">
+                        <input type="checkbox" data-group="difficulty" value="1">
                         1 (Easy)
                     </label>
                     <label>
-                        <input type="checkbox" checked="" data-group="difficulty" value="2">
+                        <input type="checkbox" data-group="difficulty" value="2">
                         2 (Easy)
                     </label>
                     <label>
-                        <input type="checkbox" checked="" data-group="difficulty" value="3">
+                        <input type="checkbox" data-group="difficulty" value="3">
                         3 (Easy)
                     </label>
                     <label>
-                        <input type="checkbox" checked="" data-group="difficulty" value="4">
+                        <input type="checkbox" data-group="difficulty" value="4">
                         4 (Medium)
                     </label>
                     <label>
-                        <input type="checkbox" checked="" data-group="difficulty" value="5">
+                        <input type="checkbox" data-group="difficulty" value="5">
                         5 (Medium)
                     </label>
                     <label>
-                        <input type="checkbox" checked="" data-group="difficulty" value="6">
+                        <input type="checkbox" data-group="difficulty" value="6">
                         6 (Hard)
                     </label>
                     <label>
@@ -258,8 +263,7 @@
                     <h4>Information and Ideas</h4>
                     <label><input type="checkbox" checked="" data-group="skill" value="CID"
                             id="chk-skill-Central-Ideas-and-Details"> Central Ideas and Details</label>
-                    <label><input type="checkbox" checked="" data-group="skill" value="INF"
-                            id="chk-skill-Inferences">
+                    <label><input type="checkbox" checked="" data-group="skill" value="INF" id="chk-skill-Inferences">
                         Inferences</label>
                     <label><input type="checkbox" checked="" data-group="skill" value="COE"
                             id="chk-skill-Command-of-Evidence"> Command of Evidence</label>
@@ -278,13 +282,11 @@
                     <label><input type="checkbox" checked="" data-group="skill" value="SYN"
                             id="chk-skill-Rhetorical-Synthesis">
                         Rhetorical Synthesis</label>
-                    <label><input type="checkbox" checked="" data-group="skill" value="TRA"
-                            id="chk-skill-Transitions">
+                    <label><input type="checkbox" checked="" data-group="skill" value="TRA" id="chk-skill-Transitions">
                         Transitions</label>
 
                     <h4>Standard English Conventions</h4>
-                    <label><input type="checkbox" checked="" data-group="skill" value="BOU"
-                            id="chk-skill-Boundaries">
+                    <label><input type="checkbox" checked="" data-group="skill" value="BOU" id="chk-skill-Boundaries">
                         Boundaries</label>
                     <label><input type="checkbox" checked="" data-group="skill" value="FSS"
                             id="chk-skill-Form-Structure-and-Sense"> Form, Structure, and Sense</label>
@@ -303,9 +305,6 @@
     <a href="javascript:window.scrollTo({ top: 0, behavior: 'smooth' })">Click to scroll to the top</a>.
     <a href="https://tristan-g-tan.github.io/" id="websiteLink">Click to return to main page</a>
 
-    <script src="pdf-download.js"></script>
-    <script src="reading-get-questions.js"></script>
-    <script src="lookup.js"></script>
     <script src="2030.js"></script>
 </body>
 
