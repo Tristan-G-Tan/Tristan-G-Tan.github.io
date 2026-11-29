@@ -10,21 +10,21 @@ const bands = [
 ]; // https://satsuite.collegeboard.org/media/pdf/skills-insight-digital-sat-suite.pdf
 
 const copy = async txt => {
+  try {
+    await navigator.clipboard.writeText(txt);
+  } catch (e) {
+    // old fallback method, for HUAWEI
     try {
-        await navigator.clipboard.writeText(txt);
-    } catch (e) {
-        // old fallback method, for HUAWEI
-        try {
-            const ta = document.createElement('textarea');
-            ta.value = txt;
-            document.body.appendChild(ta);
-            ta.select();
-            document.execCommand('copy');
-            document.body.removeChild(ta);
-        } catch (err) {
-            alert('Copy failed: ' + (err && err.message ? err.message : err));
-        }
+      const ta = document.createElement('textarea');
+      ta.value = txt;
+      document.body.appendChild(ta);
+      ta.select();
+      document.execCommand('copy');
+      document.body.removeChild(ta);
+    } catch (err) {
+      alert('Copy failed: ' + (err && err.message ? err.message : err));
     }
+  }
 }
 
 // modal controls
@@ -112,9 +112,13 @@ applyBtn.onclick = function applyFilter() {
 
       content.insertAdjacentHTML("beforeend", q.stimulus);
       content.insertAdjacentHTML("beforeend", q.stem);
-      
-      // TODO: LOOK TO AP CLASSROOM FOR INSPIRATION; DO NOT USE UNSEARCHABLE LI PSEUDOELEMENTS; ADD 12rem margin below.
-      content.insertAdjacentHTML("beforeend", q.answerOptions.map((option, i) => `${String.fromCharCode(65 + i)}. ${option.content}`).join(""));
+
+      // content.insertAdjacentHTML("beforeend", q.answerOptions.map((option, i) => `${String.fromCharCode(65 + i)}. ${option.content}`).join(""));
+      // https://www.doubao.com/chat/38457292878114818
+      content.insertAdjacentHTML("beforeend", `<div class="answer-choices">${q.answerOptions.map((option, i) => `<div class="answer-choice">
+<span class="answer-choice-letter">${String.fromCharCode(65 + i)}</span><span class="answer-dot">. </span><span class="answer-choice-content">${option.content}</span>
+</div>`).join("")
+        }</div>`);
 
       question.appendChild(content);
 
@@ -128,7 +132,7 @@ applyBtn.onclick = function applyFilter() {
       rationale.innerHTML = `<h6>Rationale</h6>${q.rationale}`;
       rationale.onclick = () => copy([rationale.children[1], rationale.children[2]].map(p => p.textContent).join("\n\n"));
       question.appendChild(rationale);
-      
+
       output.appendChild(question);
       ++visibleCount;
     }

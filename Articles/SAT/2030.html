@@ -29,8 +29,59 @@
             margin-block-end: 0;
         }
 
-        .answer-choices ul {
-            list-style-type: upper-alpha;
+        .answer-dot {
+            position: absolute;
+            width: 1px;
+            height: 1px;
+            left: -10000px;
+            top: auto;
+            overflow: hidden
+        }
+
+        .answer-choices {
+            margin-bottom: 12rem;
+            display: flex;
+            flex-direction: column;
+            gap: 0.6rem;
+        }
+
+        .answer-choice {
+            position: relative;
+            /* anchor for absolute letter badge */
+            display: flex;
+            align-items: flex-start;
+            border: 1px solid #dadce0;
+            border-radius: 30px;
+            background: #ffffff;
+
+            padding: 12px 24px 12px 72px;
+            /* left padding reserves space for circle */
+        }
+
+        .answer-choice-letter {
+            /* Force perfect circle: equal width & height */
+            width: 28px;
+            height: 28px;
+            border: 1px solid black;
+            border-radius: 50%;
+
+            /* Center the letter text inside the circle */
+            display: grid;
+            place-items: center;
+
+            font-weight: 500;
+            white-space: nowrap;
+
+            /* Pin badge to left side of the card */
+            position: absolute;
+            left: 16px;
+            top: 50%;
+            transform: translateY(-50%);
+            /* matches padding-top of the card */
+        }
+
+        .answer-choice-content {
+            line-height: 1.5;
         }
 
         .sr-only {
